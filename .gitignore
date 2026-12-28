@@ -1,0 +1,6 @@
+*.cvault
+*.musevault
+*.csv
+*.zip
+.DS_Store
+Thumbs.db

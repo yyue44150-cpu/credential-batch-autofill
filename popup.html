@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>凭证批量填表助手</title>
+  <link rel="icon" type="image/png" href="icons/icon48.png" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-2: #4f46e5;
+      --ok: #059669;
+      --warn: #b45309;
+      --err: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0 0 12px 0;
+      width: 452px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    body.picker-win {
+      width: 100%;
+      max-width: 470px;
+      margin: 0 auto;
+    }
+    .topbar {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      color: #fff;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.22);
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .logo-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .topbar-sub {
+      font-size: 11px;
+      opacity: 0.85;
+    }
+    .wrap {
+      padding: 12px 12px 0;
+      display: grid;
+      gap: 10px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+    }
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .step-num {
+      width: 19px;
+      height: 19px;
+      border-radius: 6px;
+      background: #eff6ff;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #bfdbfe;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .badge.ok { background: #10b981; border-color: #34d399; color: #fff; }
+    .badge.err { background: #ef4444; border-color: #fca5a5; color: #fff; }
+    .row { display: flex; gap: 7px; align-items: center; margin-bottom: 7px; }
+    .row:last-child { margin-bottom: 0; }
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: inherit;
+      background: #f8fafc;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    textarea { resize: vertical; }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
+    }
+    .btn-primary:hover { filter: brightness(1.06); transform: translateY(-0.5px); }
+    .btn-primary:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; transform: none; }
+    .btn-ghost {
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-ghost:hover { background: #e2e8f0; }
+    .btn-warn {
+      background: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    .btn-warn:hover { background: #fef3c7; }
+    .btn-warn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ok {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #6ee7b7;
+    }
+    .btn-ok:hover { background: #d1fae5; }
+    .muted { font-size: 11px; color: var(--muted); }
+    .dropzone {
+      border: 1.5px dashed #93c5fd;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+      padding: 11px 10px;
+      text-align: center;
+      color: #1e40af;
+      font-size: 12px;
+      margin-bottom: 8px;
+      transition: all 0.15s ease;
+    }
+    .dropzone.dragover { background: #dbeafe; border-color: #2563eb; }
+    .lock-box {
+      border: 1px solid #fcd34d;
+      background: #fffbeb;
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 9px;
+    }
+    .list-box {
+      max-height: 155px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      margin-top: 7px;
+    }
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-bottom: 1px solid #e2e8f0;
+      cursor: pointer;
+      font-size: 12px;
+      background: #ffffff;
+    }
+    .item:last-child { border-bottom: none; }
+    .item:hover { background: #eff6ff; }
+    .item input[type="checkbox"] { accent-color: var(--accent); width: 14px; height: 14px; }
+    .item-main { flex: 1; min-width: 0; }
+    .item-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-email { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tag {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .msg {
+      margin-top: 7px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      background: #f1f5f9;
+      color: var(--text);
+      display: none;
+      word-break: break-word;
+    }
+    .msg.show { display: block; }
+    .msg.ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+    .msg.err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .msg.warn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+    label.chk { display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
+    label.chk input { accent-color: var(--accent); width: 14px; height: 14px; }
+    .field-lbl { width: 38px; font-weight: 700; color: #334155; font-size: 12px; flex-shrink: 0; }
+    .divider { border-top: 1px solid #f1f5f9; margin: 9px 0 8px; padding-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-left">
+      <img src="icons/icon48.png" alt="icon" style="width:30px;height:30px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,0.2);" />
+      <div>
+        <div class="topbar-title">凭证批量填表助手</div>
+        <div class="topbar-sub">纯离线本地解析 · AES-256-GCM 加密</div>
+      </div>
+    </div>
+    <span id="poolBadge" class="badge">待加载</span>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <div class="sec-head">
+        <div class="sec-title"><span class="step-num">1</span> 导入或解锁本地账密库</div>
+      </div>
+
+      <div id="unlockSavedBox" class="lock-box" style="display:none;">
+        <div id="unlockSavedHint" style="font-size:12px; font-weight:600; color:#92400e; margin-bottom:6px;">
+          🔒 检测到本机已加密保存账密库，输入口令点「解锁恢复」即可使用：
+        </div>
+        <div class="row" style="margin-bottom:0;">
+          <input id="unlockPassInput" type="password" autocomplete="new-password" placeholder="输入解锁口令" style="flex:1;" />
+          <button id="unlockSavedBtn" class="btn-primary">解锁恢复</button>
+          <button id="forgetSavedBtn" class="btn-ghost" title="删除本浏览器保存的加密库">删除</button>
+        </div>
+      </div>
+
+      <div id="dropZone" class="dropzone">
+        拖入 <b>.csv 表格</b> 或 <b>.cvault 加密同步包</b> 到此处
+        <div class="row" style="justify-content:center; margin-top:7px; margin-bottom:0;">
+          <button id="openFilePickerBtn" class="btn-primary">📂 选择表格 / 加密包</button>
+          <input id="fileInput" type="file" accept=".csv,.tsv,.txt,.cvault,.musevault,.json" style="display:none;" />
+          <button id="clearVaultBtn" class="btn-ghost" title="清空当前内存账密">清内存</button>
+        </div>
+      </div>
+
+      <textarea id="pasteRowsInput" rows="2" placeholder="或从电子表格复制几行粘到这里（自动识别表头/逗号/制表符）"></textarea>
+      <div class="row" style="margin-top:6px;">
+        <button id="importPasteBtn" class="btn-primary" style="flex:1;">解析并导入粘贴内容</button>
+        <button id="downloadTplBtn" class="btn-ghost">下载空白模板</button>
+      </div>
+
+      <div class="divider">
+        <div class="row">
+          <input id="vaultPassInput" type="password" autocomplete="new-password" placeholder="设置口令（>=8位）用于加密保存" style="flex:1;" />
+          <button id="saveEncryptedBtn" class="btn-ok" title="AES-256-GCM 加密保存到当前浏览器，重开免重导">🔒 加密保存</button>
+          <button id="exportSyncBtn" class="btn-ghost" title="导出 .cvault 加密文件，拖到其他浏览器/电脑即可同步">导出同步包</button>
+        </div>
+      </div>
+      <div id="importMsg" class="msg"></div>
+    </div>
+
+    <div id="mainFillSection" style="display:grid; gap:10px;">
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-title"><span class="step-num">2</span> 筛选要填入当前网页的账号</div>
+          <span id="selCount" class="muted" style="font-weight:700; color:var(--accent);">已选 0 个</span>
+        </div>
+        <textarea id="filterNamesInput" rows="2" placeholder="输入或粘贴要填入的名称 / 账号（一行一个），一键批量勾选"></textarea>
+        <div class="row" style="margin-top:6px;">
+          <button id="matchNamesBtn" class="btn-primary" style="flex:1;">按名字匹配勾选</button>
+          <button id="selectVisibleBtn" class="btn-ghost">全选筛选</button>
+          <button id="clearSelBtn" class="btn-ghost">清空已选</button>
+        </div>
+        <div class="row" style="margin-top:6px;">
+          <input id="searchInput" type="text" placeholder="搜索名称 / 账号 / 分组..." style="flex:1.4;" />
+          <select id="groupFilter" style="flex:0.8;">
+            <option value="">全部分组</option>
+          </select>
+        </div>
+        <div id="accountList" class="list-box">
+          <div style="padding:16px; text-align:center;" class="muted">请先在上方导入表格、粘贴账密或解锁已保存的加密库</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <div class="sec-title"><span class="step-num">3</span> 填表规则与执行</div>
+        </div>
+        <div class="row">
+          <span class="field-lbl">网址</span>
+          <input id="websiteInput" type="text" value="facebook.com" placeholder="默认填入的网址" />
+        </div>
+        <div class="row">
+          <span class="field-lbl">名称</span>
+          <select id="nameRuleSelect">
+            <option value="fb_name">名称（无名称时自动用账号）</option>
+            <option value="fb_name_email">名称 - 账号</option>
+            <option value="email">与账号相同</option>
+          </select>
+        </div>
+        <div class="row" style="margin-top:4px;">
+          <label class="chk">
+            <input id="skipExisting" type="checkbox" checked />
+            <span>自动跳过网页列表中已存在的账号或名称</span>
+          </label>
+        </div>
+        <div class="row" style="margin-top:9px;">
+          <button id="dryRunBtn" class="btn-warn" style="flex:1;" disabled>试填第 1 条（不保存）</button>
+          <button id="runBatchBtn" class="btn-primary" style="flex:1.45;" disabled>🚀 开始批量添加并保存</button>
+        </div>
+        <div id="statusMsg" class="msg"></div>
+        <div class="muted" style="margin-top:6px;">
+          提示：执行前请把当前浏览器标签页停在 <b>设置 → 安全凭证存储空间</b> 页面。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="crypto_csv.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
